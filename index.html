@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulasi Sistem Kaku Robertson — Euler/RK4 vs Implisit</title>
+<style>
+:root{--bg:#fafaf7;--card:#fff;--ink:#1c1c1a;--mute:#6b6b66;--line:#e4e3dc;--a1:#c2410c;--ok:#15803d;--warn:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#161614;--card:#1f1f1c;--ink:#ecebe5;--mute:#9a9992;--line:#34332e;--a1:#fb923c;--ok:#4ade80;--warn:#f87171}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:24px 16px}h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:0 0 8px}p.sub{margin:0 0 18px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:260px 1fr;gap:16px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:16px}
+label{display:block;font-size:13px;color:var(--mute);margin-top:12px}label:first-child{margin-top:0}label b{color:var(--ink);float:right}
+input[type=range]{width:100%}select{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:8px}
+canvas{width:100%;height:340px;display:block}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{color:var(--mute);font-weight:600}
+i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle}
+.ok{color:var(--ok)}.warn{color:var(--warn)}p{margin:8px 0 0}
+.leg{font-size:13px;color:var(--mute)}code{background:var(--bg);padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<main>
+<h1>Sistem Kaku Robertson: Euler/RK4 vs Implisit</h1>
+<p class="sub">Reaksi autokatalitik A→B, B+B→C+B, B+C→A+C dengan konstanta 0,04; 3×10⁷; 10⁴ (selisih hingga 7,5×10⁸×). Metode ditulis manual dalam JavaScript; garis putus abu-abu adalah solusi referensi Radau (SciPy).</p>
+<div class="grid">
+  <div class="card">
+    <label>Step size h <b id="hv"></b></label><input id="h" type="range" min="-4" max="0" step="0.05" value="-2">
+    <label>Variabel yang digambar</label>
+    <select id="var"><option value="y1">y₁ (zat A)</option><option value="y2">y₂ × 10⁴ (zat B)</option><option value="y3">y₃ (zat C)</option></select>
+    <label>Metode</label>
+    <label class="chk"><input id="euler" type="checkbox" checked><i style="background:#2563eb"></i>Euler eksplisit</label>
+    <label class="chk"><input id="rk4" type="checkbox" checked><i style="background:#ea580c"></i>RK4 eksplisit</label>
+    <label class="chk"><input id="be" type="checkbox" checked><i style="background:#16a34a"></i>Backward Euler (implisit, Newton)</label>
+    <p class="leg">Rentang simulasi t = 0–40. Titik berwarna menandai posisi metode meledak (|y| &gt; 10⁶).</p>
+  </div>
+  <div>
+    <div class="card"><canvas id="chart"></canvas></div>
+  </div>
+</div>
+<div class="card"><h2>Tabel kinerja</h2><div id="perf"></div></div>
+<div class="card"><h2>Analisis kekakuan (nilai eigen Jacobian sepanjang solusi)</h2><div id="stiff"></div></div>
+</main>
+<script src="app.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
